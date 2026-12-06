@@ -1,0 +1,382 @@
+/* App wrapper */
+.app-wrapper {
+	min-height: 100vh;
+	width: 100%;
+	--app-bg: #1b2735;      /* theme background */
+	--app-fg: #e0e6ed;      /* theme foreground/text */
+	--app-accent: #0077ff;  /* primary accent color */
+	--app-accent-hover: #005fcc;
+	background-color: var(--app-bg);
+	color: var(--app-fg);
+	transition: background-color 0.3s ease, color 0.3s ease;
+	padding: 20px;
+	overflow-x: hidden;
+	display: flex;
+	justify-content: center;
+}
+
+.app-wrapper.demo-theme {
+	--app-bg: #1b2735;
+	--app-bg-alt: #1f2d3b;
+	--app-card-bg: #1f2d3b;
+	--app-border: rgba(255,255,255,0.15);
+	--app-fg: #e0e6ed;
+	--app-accent: #0077ff;
+	--app-accent-hover: #005fcc;
+	background-color: var(--app-bg);
+	color: var(--app-fg);
+}
+
+.app-wrapper.real-theme {
+	--app-bg: #3c3f41;
+	--app-bg-alt: #454b50;
+	--app-card-bg: #454b50;
+	--app-border: rgba(255,255,255,0.18);
+	--app-fg: #f0f0f0;
+	--app-accent: #0077ff;
+	--app-accent-hover: #005fcc;
+	background-color: var(--app-bg);
+	color: var(--app-fg);
+}
+
+/* Container for app content */
+.app-container {
+	width: 100%;
+	max-width: 1440px; /* wider so chart + account fit */
+	margin: 0 auto;
+	padding: 0;
+}
+
+/* Top bar: title left, switch right */
+.top-bar {
+	display: flex;
+	align-items: center;
+	gap: 30px;              /* space between title and switch */
+	margin-top: 10px;
+	margin-bottom: 30px;    /* distance to account info */
+	border-bottom: 1px solid rgba(255, 255, 255, 0.2); /* subtle light line */
+	padding-bottom: 10px;   /* breathing room */
+}
+
+/* Title */
+.title {
+	margin: 0;
+	font-size: 36px;
+}
+
+/* Container for account info & buttons */
+.container {
+	display: flex;
+	align-items: flex-start; /* left align under title */
+	gap: 15px;               /* spacing between account info & buttons */
+}
+
+/* Toggle Switch */
+.switch {
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+}
+
+.switch input {
+	display: none;
+}
+
+.slider {
+	width: 40px;
+	height: 20px;
+	background-color: #888;
+	border-radius: 20px;
+	position: relative;
+	transition: background 0.3s;
+}
+
+.slider::before {
+	content: '';
+	width: 16px;
+	height: 16px;
+	background: white;
+	border-radius: 50%;
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	transition: transform 0.3s;
+}
+
+input:checked + .slider {
+	background-color: #0077ff;
+}
+
+input:checked + .slider::before {
+	transform: translateX(20px);
+}
+
+.switch-label {
+	margin-left: 10px;
+	font-size: 14px;
+	font-weight: bold;
+}
+
+/* Shared form styles */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-fg);
+}
+
+input[type="text"],
+input[type="password"],
+input[type="datetime-local"],
+select {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  font-size: 14px;
+  background-color: var(--app-bg-alt);
+  color: var(--app-fg);
+  outline: none;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="datetime-local"]:focus,
+select:focus {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--app-accent) 25%, transparent);
+}
+
+/* Status message */
+.status {
+  padding: 8px 24px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  background-color: var(--app-bg-alt);
+  color: var(--app-fg);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* Primary button */
+button {
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  cursor: pointer;
+  background-color: var(--app-accent);
+  color: var(--app-fg);
+  transition: background 0.2s ease, transform 0.02s ease, border-color 0.2s ease;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.4);
+  min-height: 42px; /* keep consistent height */
+}
+
+button:hover {
+  background-color: var(--app-accent-hover);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+button:disabled {
+  background: #6b8fd1;
+  cursor: not-allowed;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.layout-main {
+  display: flex;
+  width: 100%;
+  gap: 24px;
+  flex-wrap: nowrap;
+}
+
+.card {
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.settings-bar.card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 300px; /* slightly narrower sidebar */
+  max-width: 95%;
+}
+
+.content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  overflow: visible;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+.chart-card {
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;      
+  align-items: stretch;
+  padding: 0;
+  overflow: visible;
+  overflow-x: hidden; /* ensure children cannot push width */
+}
+
+/* Full-width container around the chart with viewport-based height */
+.chart-container {
+  display: flex;
+  justify-content: center;
+  width: 90%;
+  height: 50vh;     /* shorter so it fits without vertical + horizontal scroll */
+  box-sizing: border-box;
+  margin: 16px;
+}
+
+/* Ensure no child breaks width */
+.chart-card .status {
+	max-width: 100%;
+	margin: 16px;
+}
+
+/* On smaller screens, stack and adjust heights */
+@media (max-width: 1000px) {
+  .layout-main {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .settings-bar.card {
+    width: 100%;
+  }
+  .chart-container {
+    height: 45vh; /* reduce further on small screens */
+  }
+}
+
+.status.error {
+  border-color: #ff5d5d;
+  color: #ffb3b3;
+}
+
+/* Numeric stepper input */
+.numeric-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--app-bg-alt);
+}
+
+.numeric-input input[type="number"] {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+  padding: 8px 4px;
+  font-size: 14px;
+  color: var(--app-fg);
+  -moz-appearance: textfield;
+  min-width: 0;
+  box-shadow: none;
+}
+
+.numeric-input input[type="number"]::-webkit-inner-spin-button,
+.numeric-input input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.numeric-input input[type="number"]:focus {
+  outline: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.numeric-btn {
+  width: 34px;
+  min-height: 36px;
+  border: none;
+  border-radius: 0;
+  background: var(--app-bg-alt);
+  color: var(--app-fg);
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.15s;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+.numeric-btn:hover {
+  background: color-mix(in oklab, var(--app-accent) 20%, var(--app-bg-alt));
+}
+
+.numeric-btn:active {
+  background: color-mix(in oklab, var(--app-accent) 40%, var(--app-bg-alt));
+  transform: none;
+}
+
+.numeric-prefix {
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--app-accent);
+  font-weight: 600;
+  border-right: 1px solid var(--app-border);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+/* Grouped config sections inside the sidebar */
+.config-group {
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  padding: 12px 14px 4px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.config-group .field {
+  margin-bottom: 10px;
+}
+
+.config-group-label {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  background: var(--app-card-bg);
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-accent);
+  pointer-events: none;
+}
+
+input:focus,
+select:focus,
+button:focus {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
