@@ -38,7 +38,7 @@ function NumericInput({ id, value, min = 0, step = 1, placeholder, prefix, onCha
 	);
 }
 
-const API_BASE = 'https://192.168.1.100:8081';
+const API_BASE = '/api';
 
 type TakeProfit = {
   limit_price: string;

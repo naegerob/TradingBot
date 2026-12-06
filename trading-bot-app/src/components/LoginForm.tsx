@@ -44,7 +44,7 @@ export default function LoginForm({ onSuccess }: Props) {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`https://192.168.1.100:8081/login`, {
+      const res = await fetch('/api/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

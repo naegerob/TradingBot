@@ -28,7 +28,7 @@ const AccountInfo: React.FC<Props> = ({ account }) => {
 };
 
 export async function fetchAccountDetails(): Promise<AccountDetails> {
-	const response = await fetch('https://192.168.1.100:8081/AccountDetails');
+	const response = await fetch('/api/AccountDetails');
 	if (!response.ok) {
 		throw new Error('Failed to fetch account details');
 	}

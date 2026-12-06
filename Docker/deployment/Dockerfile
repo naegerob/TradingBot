@@ -17,7 +17,7 @@ RUN gradle dependencies --no-daemon || true
 FROM gradle:8.13.0-jdk17-corretto-al2023 AS build
 
 COPY --from=cache $GRADLE_USER_HOME_CACHE $GRADLE_USER_HOME
-COPY --chown=gradle:gradle ../../.. /home/gradle/app
+COPY --chown=gradle:gradle . /home/gradle/app
 WORKDIR /home/gradle/app
 
 # NOTE: assumes you have a `buildFatJar` task (custom or from shadow plugin)

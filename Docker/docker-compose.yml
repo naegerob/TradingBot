@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: Docker/deployment/Dockerfile
+    expose:
+      - "8081"
+    environment:
+      APIKEY: "${APIKEY:-}"
+      PAPERAPIKEY: "${PAPERAPIKEY:-}"
+      PAPERSECRET: "${PAPERSECRET:-}"
+      SECRET: "${SECRET:-}"
+      KEYSTORE_PRIVATEKEY_CERTIFICATE_PASSWORD: "${KEYSTORE_PRIVATEKEY_CERTIFICATE_PASSWORD:-}"
+      AUTHENTIFICATION_PASSWORD: "${AUTHENTIFICATION_PASSWORD:-}"
+      AUTHENTIFICATION_USERNAME: "${AUTHENTIFICATION_USERNAME:-}"
+      KEYSTORE_PATH: /app/security/tls/keystore.p12
+      PRIVATEKEY_PATH: /app/security/auth/private_key.pem
+      PUBLICKEY_PATH: /app/security/auth/public_key.pem
+    volumes:
+      - ../security:/app/security:ro
+      - ../logs:/app/logs
+    networks:
+      - trading-bot
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../trading-bot-app
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    networks:
+      - trading-bot
+    restart: unless-stopped
+
+networks:
+  trading-bot:

@@ -40,7 +40,7 @@ export interface StockAggregationRequest {
 	sort?: string;                // "asc" or "desc"
 }
 
-const API_BASE = 'https://192.168.1.100:8081';
+const API_BASE = '/api';
 
 function toIso(dt: string | Date): string {
 	if (typeof dt === 'string') return dt; // assume already ISO
