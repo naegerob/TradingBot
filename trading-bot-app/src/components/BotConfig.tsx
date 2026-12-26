@@ -67,7 +67,10 @@ export async function sendBotConfig(config: BotConfig): Promise<void> {
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(config),
 	});
-	if (!response.ok) throw new Error(`Failed to send bot config (${response.status})`);
+	if (!response.ok) {
+		const detail = await response.text();
+		throw new Error(detail || `Failed to send bot config (${response.status})`);
+	}
 }
 
 export async function startBot(): Promise<void> {
