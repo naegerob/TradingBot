@@ -1,5 +1,4 @@
 import React from 'react';
-import { authenticatedFetch } from '../api';
 
 export type AccountDetails = {
 	buyingPower: number;
@@ -29,7 +28,7 @@ const AccountInfo: React.FC<Props> = ({ account }) => {
 };
 
 export async function fetchAccountDetails(): Promise<AccountDetails> {
-	const response = await authenticatedFetch('/api/AccountDetails');
+	const response = await fetch('/api/AccountDetails');
 	if (!response.ok) {
 		throw new Error('Failed to fetch account details');
 	}
