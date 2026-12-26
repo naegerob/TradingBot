@@ -36,7 +36,7 @@ val appModule = module {
             }
             install(Logging) {
                 logger = Logger.DEFAULT
-                level = LogLevel.ALL
+                level = LogLevel.NONE // This removes all http-requests and responses
             }
             install(DefaultRequest) {
                 header("APCA-API-KEY-ID", PAPERAPIKEY)

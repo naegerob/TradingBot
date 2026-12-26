@@ -188,21 +188,34 @@ class TradingBot : KoinComponent {
             symbol = mTradingBotConfig.symbols,
             type = mTradingBotConfig.orderType,
         )
+        val startupResult = CompletableDeferred<Result<Unit, TradingLogicError>>()
 
         mJob = CoroutineScope(Dispatchers.IO).async {
             when (val result = getAccountBalance()) {
-                is Result.Error -> return@async Result.Error(result.error)
+                is Result.Error -> {
+                    startupResult.complete(Result.Error(result.error))
+                    return@async Result.Error(result.error)
+                }
                 is Result.Success -> {
                     orderRequest.notional = mTradingBotConfig.positionSize.toString()
                 }
             }
             var positionState = TradingPosition.Flat
 
-            var (stocks, stockAggregationRequest) = fetchEnoughStocks()
+            val (initialStocks, stockAggregationRequest) = when (val result = fetchEnoughStocks()) {
+                is Result.Error -> {
+                    log.error("Failed to fetch initial historical bars: ${result.error}")
+                    startupResult.complete(Result.Error(result.error))
+                    return@async Result.Error(result.error)
+                }
+                is Result.Success -> result.data
+            }
+            var stocks = initialStocks
 
             stockAggregationRequest.limit = 5
             stockAggregationRequest.sort = "desc"
             log.info("mStockAggregation: $stockAggregationRequest")
+            startupResult.complete(Result.Success(Unit))
 
             while (isActive) {
                 when (val result = mTraderService.getMarketOpeningHours()) {
@@ -329,8 +342,12 @@ class TradingBot : KoinComponent {
             }
             return@async Result.Success(Unit)
         }
-        log.info("Failed: $mJob")
-        return mJob!!.await()
+        mJob?.invokeOnCompletion { cause ->
+            if (cause != null) {
+                startupResult.completeExceptionally(cause)
+            }
+        }
+        return startupResult.await()
     }
 
     fun isRunning(): Boolean = (mJob?.isActive == true)
@@ -352,10 +369,10 @@ class TradingBot : KoinComponent {
 
     fun isConfigured(): Boolean = mHasConfigSet
 
-    suspend fun fetchEnoughStocks(): Pair<List<StockBar>, StockAggregationRequest> {
+    suspend fun fetchEnoughStocks(): Result<Pair<List<StockBar>, StockAggregationRequest>, TradingLogicError> {
         var scaleFactor = 1.0
-        lateinit var stocks: List<StockBar>
-        lateinit var stockAggregationRequest: StockAggregationRequest
+        var stocks: List<StockBar> = emptyList()
+        var stockAggregationRequest = StockAggregationRequest()
 
         do {
             val (startDateTime, endDateTime) = calculateStartAndEndDateTime(scaleFactor)
@@ -369,14 +386,14 @@ class TradingBot : KoinComponent {
             )
 
             stocks = when (val result = getValidatedHistoricalBars(stockAggregationRequest)) {
-                is Result.Error -> continue
+                is Result.Error -> return Result.Error(result.error)
                 is Result.Success -> result.data.sortedBy { it.timestamp }
             }
             mJob?.ensureActive()
             scaleFactor += 0.1
             log.info("fetching Stocks: scaleFactor: $scaleFactor, stocks: $stocks")
         } while (stocks.size < mTradingBotConfig.numberSamples)
-        return Pair(stocks, stockAggregationRequest)
+        return Result.Success(Pair(stocks, stockAggregationRequest))
     }
 
     private fun handleSignal(tradingPosition: TradingPosition, tradingSignal: TradingSignal): TradingAction {

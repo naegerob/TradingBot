@@ -58,7 +58,7 @@ export default function LoginForm({ onSuccess }: Props) {
 	  console.log('Login response status:', res.status);
       if (!res.ok) {
 		res.statusText
-        const msg = res.status === 401 ? 'Invalid credentials. ' + res.statusText : 'Login failed. ' + res.statusText;
+        const msg = res.status === 401 ? 'Invalid credentials. ' + res.statusText : 'Login failed. ' + res.status + ' ' + res.statusText;
         throw new Error(msg);
       }
 

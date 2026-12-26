@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { authenticatedFetch } from '../api';
 
 type NumericInputProps = {
 	id: string;
@@ -62,7 +63,7 @@ type BotConfig = {
 };
 
 export async function sendBotConfig(config: BotConfig): Promise<void> {
-	const response = await fetch(`${API_BASE}/Bot/Config`, {
+	const response = await authenticatedFetch(`${API_BASE}/Bot/Config`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(config),
@@ -71,14 +72,14 @@ export async function sendBotConfig(config: BotConfig): Promise<void> {
 }
 
 export async function startBot(): Promise<void> {
-	const response = await fetch(`${API_BASE}/Bot/Start`, {
+	const response = await authenticatedFetch(`${API_BASE}/Bot/Start`, {
 		method: 'GET',
 	});
 	if (!response.ok) throw new Error(`Failed to start bot (${response.status})`);
 }
 
 export async function stopBot(): Promise<void> {
-	const response = await fetch(`${API_BASE}/Bot/Stop`, {
+	const response = await authenticatedFetch(`${API_BASE}/Bot/Stop`, {
 		method: 'GET',
 	});
 	if (!response.ok) throw new Error(`Failed to stop bot (${response.status})`);

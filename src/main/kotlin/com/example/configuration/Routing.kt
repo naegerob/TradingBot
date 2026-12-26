@@ -23,7 +23,6 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.plugins.ratelimit.RateLimitName
 import io.ktor.server.plugins.ratelimit.rateLimit
-import kotlinx.coroutines.launch
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.security.KeyFactory
@@ -124,7 +123,7 @@ fun Application.configureRouting() {
 
                 val password = System.getenv("AUTHENTIFICATION_PASSWORD")
                 val username = System.getenv("AUTHENTIFICATION_USERNAME")
-
+                log.info("Received login request for username: ${loginRequest.username}")
                 if (loginRequest.username == username && loginRequest.password == password) {
                     val now = System.currentTimeMillis()
                     val (refreshToken, refreshTokenId) = issueRefreshToken(loginRequest.username, now)
@@ -359,8 +358,10 @@ fun Application.configureRouting() {
                         call.respond(HttpStatusCode.BadRequest, "Bot is not configured yet.")
                         return@get
                     }
-                    launch{ tradingController.startBot() }
-                    call.respond(HttpStatusCode.OK)
+                    when (val result = tradingController.startBot()) {
+                        is Result.Success -> call.respond(HttpStatusCode.OK)
+                        is Result.Error -> call.respondResult(result)
+                    }
                 }
                 get("/Stop") {
                     if(!tradingController.isBotRunning()) {

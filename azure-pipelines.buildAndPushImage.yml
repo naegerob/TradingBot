@@ -19,7 +19,7 @@ steps:
   - task: DownloadSecureFile@1
     name: privateKeyFile
     inputs:
-      secureFile: private.pem
+      secureFile: private_key.pem
 
   - task: DownloadSecureFile@1
     name: publicKeyFile

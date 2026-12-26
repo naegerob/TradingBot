@@ -17,5 +17,6 @@ fun Application.configureCORS() {
         allowHeader(HttpHeaders.Authorization)
         allowCredentials = true
         allowHost("localhost:5173", schemes = listOf("http", "https"))
+        allowHost("localhost:8080", schemes = listOf("http", "https"))
     }
 }

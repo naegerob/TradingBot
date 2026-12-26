@@ -1,3 +1,5 @@
+import { authenticatedFetch } from '../api';
+
 export interface StockBar {
 	c: number;  // close
 	h: number;  // high
@@ -84,7 +86,7 @@ function buildQuery(req: StockAggregationRequest): string {
  * GET variant: pass parameters via query string
  */
 export async function fetchStockDataGet(): Promise<StockDataResponse> {
-	const response = await fetch(`${API_BASE}/HistoricalBars/Get`);
+	const response = await authenticatedFetch(`${API_BASE}/HistoricalBars/Get`);
 	if (!response.ok) throw new Error('Failed to fetch stock data (GET)');
 	return await response.json();
 }
@@ -94,7 +96,7 @@ export async function fetchStockDataGet(): Promise<StockDataResponse> {
  */
 export async function fetchStockDataPost(req: Partial<StockAggregationRequest> = {}): Promise<StockBar[]> {
 	const payload = normalizeRequest(req);
-	const response = await fetch(`${API_BASE}/HistoricalBars/Request`, {
+	const response = await authenticatedFetch(`${API_BASE}/HistoricalBars/Request`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(payload),
