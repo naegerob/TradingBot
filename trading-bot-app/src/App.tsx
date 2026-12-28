@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './App.css';
 import AccountInfo from './components/AccountInfo';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { StockBar, fetchStockDataPost, tickers, TimeFrame } from './components/StockAggregation';
+import { StockBar, fetchStockDataPost, tickers, timeFrames, TimeFrame } from './components/StockAggregation';
 import { fetchAccountDetails, AccountDetails } from './components/AccountInfo';
 import { RequireAuth, logout } from './components/LoginForm';
 import BotConfig from './components/BotConfig';
@@ -133,24 +133,15 @@ function App() {
 									value={timeFrame}
 									onChange={(e) => setTimeFrame(e.target.value as TimeFrame)}
 								>
-									<option value="1Min">1 Minute</option>
-									<option value="2Min">2 Minutes</option>
-									<option value="5Min">5 Minutes</option>
-									<option value="10Min">10 Minutes</option>
-									<option value="15Min">15 Minutes</option>
-									<option value="30Min">30 Minutes</option>
-									<option value="1Hour">1 Hour</option>
-									<option value="2Hour">2 Hours</option>
-									<option value="4Hour">4 Hours</option>
-									<option value="1Day">1 Day</option>
-									<option value="1Week">1 Week</option>
-									<option value="1Month">1 Month</option>
+									{timeFrames.map(({ value, label }) => (
+										<option key={value} value={value}>{label}</option>
+									))}
 								</select>
 							</div>
 						</div>
 
 						{/* Bot config grouped */}
-						<BotConfig symbol={symbol} timeFrame={timeFrame} />
+						<BotConfig symbol={symbol} />
 					</aside>
 
 						<section className="content-area">

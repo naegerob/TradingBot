@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { timeFrames, TimeFrame } from './StockAggregation';
 
 type NumericInputProps = {
 	id: string;
@@ -89,12 +90,12 @@ export async function stopBot(): Promise<void> {
 
 type Props = {
 	symbol: string;
-	timeFrame: string;
 };
 
-export default function BotConfig({ symbol, timeFrame }: Props) {
+export default function BotConfig({ symbol }: Props) {
 	const [positionSize, setPositionSize] = useState<string>('');
 	const [numberSamples, setNumberSamples] = useState<string>('');
+	const [timeFrame, setTimeFrame] = useState<TimeFrame>('1Min');
 	const [orderClass, setOrderClass] = useState<string>('simple');
 	const [orderType, setOrderType] = useState<string>('market');
 	const [strategySelection, setStrategySelection] = useState<string>('None');
@@ -182,6 +183,18 @@ export default function BotConfig({ symbol, timeFrame }: Props) {
 			<div className="field">
 				<label htmlFor="positionSize">Position Size</label>
 				<NumericInput id="positionSize" value={positionSize} min={0} step={100} prefix="$" placeholder="1000.00" onChange={setPositionSize} />
+			</div>
+			<div className="field">
+				<label htmlFor="botTimeframe">Time Frame</label>
+				<select
+					id="botTimeframe"
+					value={timeFrame}
+					onChange={(e) => setTimeFrame(e.target.value as TimeFrame)}
+				>
+					{timeFrames.map(({ value, label }) => (
+						<option key={value} value={value}>{label}</option>
+					))}
+				</select>
 			</div>
 			<div className="field">
 				<label htmlFor="numberSamples">Number of Samples for stock data</label>

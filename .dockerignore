@@ -1,0 +1,9 @@
+.git
+.gradle
+.idea
+.kotlin
+**/build
+logs
+security
+trading-bot-app
+infrastructure

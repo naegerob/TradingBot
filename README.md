@@ -27,8 +27,8 @@ To build or run the project, use one of the following tasks:
 
 There are two Compose files:
 
-- `Docker/docker-compose.yml` builds both images from source. Use it for local development.
-- `Docker/docker-compose.remote.yml` uses Docker Hub images only. Use it on a Raspberry Pi or Azure Linux VM.
+- `infrastructure/docker-compose.yml` builds both images from source. Use it for local development and image publishing.
+- `infrastructure/docker-compose.remote.yml` uses Docker Hub images only. Use it on a Raspberry Pi or Azure Linux VM.
 
 Both run the same network:
 
@@ -45,7 +45,7 @@ Only the frontend is published to the host on port `8080`. The backend is reacha
 
 ### Configuration
 
-On each host, create a root `.env` file with the backend values:
+Compose loads a root `.env` file automatically if one exists. It is optional; you can also export the values in your shell:
 
 ```dotenv
 APIKEY=your-alpaca-api-key
@@ -57,7 +57,7 @@ AUTHENTIFICATION_USERNAME=your-login
 AUTHENTIFICATION_PASSWORD=your-login-password
 ```
 
-Replace the example values with your own. Do not commit `.env` or the security keys. The backend also needs:
+Replace the example values with your own if using a `.env` file. Do not commit `.env` or the security keys. The backend also needs:
 
 ```text
 security/tls/keystore.p12
@@ -72,29 +72,29 @@ Compose mounts `security/` read-only and `logs/` read/write into the backend.
 From the repository root, build and start both services:
 
 ```powershell
-docker compose --env-file .env -f Docker/docker-compose.yml up --build -d
+docker compose -f infrastructure/docker-compose.yml up --build -d
 ```
 
 The frontend is available at [http://localhost:8080](http://localhost:8080). Follow logs or stop the stack with:
 
 ```powershell
-docker compose -f Docker/docker-compose.yml logs -f
-docker compose -f Docker/docker-compose.yml down
+docker compose -f infrastructure/docker-compose.yml logs -f
+docker compose -f infrastructure/docker-compose.yml down
 ```
 
 ### Publish images and deploy remotely
 
-The Azure pipeline `azure-pipelines.buildAndPushImage.yml` runs `Docker/CrossBuildAndPush.sh`. It publishes both images for `linux/amd64` and `linux/arm64`:
+Run the Azure pipeline `infrastructure/azure-pipelines.buildAndPushImage.yml` manually to build and push both Compose services for `linux/amd64` and `linux/arm64`. It publishes:
 
 - `naegerr/tradingbot:latest` (backend)
 - `naegerr/tradingbot-frontend:latest` (frontend)
 
-Run the pipeline after pushing code changes. The Pi or VM does not need the source tree; it needs the remote Compose file, `.env`, and security files in this layout:
+The pipeline pushes container images; Compose YAML remains in the repository and is not pushed to Docker Hub. The test pipeline (`infrastructure/azure-pipelines.workflow.yml`) runs on commits and downloads its keys from Azure Secure Files, while image publishing is manual. After moving the pipeline files, update their YAML paths in the Azure DevOps pipeline definitions. The Pi or VM does not need the source tree; it needs the remote Compose file, optional `.env`, and production security files in this layout:
 
 ```text
 deployment/
-  .env
-  Docker/docker-compose.remote.yml
+  .env (optional)
+  infrastructure/docker-compose.remote.yml
   security/
     tls/keystore.p12
     auth/private_key.pem
@@ -104,8 +104,8 @@ deployment/
 Copy those files securely to the host. From `deployment/`, pull and start both services:
 
 ```sh
-docker compose --env-file .env -f Docker/docker-compose.remote.yml pull
-docker compose --env-file .env -f Docker/docker-compose.remote.yml up -d
+docker compose -f infrastructure/docker-compose.remote.yml pull
+docker compose -f infrastructure/docker-compose.remote.yml up -d
 ```
 
 The Pi needs a 64-bit OS; Buildx publishes an `arm64` variant. The Azure VM uses the `amd64` variant. Both use `http://<host-ip-address>:8080`.
@@ -124,7 +124,7 @@ flowchart LR
 
 For an Azure VM, install Docker Engine and the Compose plugin, copy the deployment layout above, and allow SSH only from your IP. For initial testing, restrict inbound TCP `8080` to trusted IPs; do not expose backend port `8081`. The frontend currently uses HTTP, so configure a TLS-terminating reverse proxy or Azure Application Gateway before exposing the login page publicly.
 
-After publishing an update, run `docker compose --env-file .env -f Docker/docker-compose.remote.yml pull` and `docker compose --env-file .env -f Docker/docker-compose.remote.yml up -d` on the remote host. View logs with `docker compose --env-file .env -f Docker/docker-compose.remote.yml logs -f`.
+After publishing an update, run `docker compose -f infrastructure/docker-compose.remote.yml pull` and `docker compose -f infrastructure/docker-compose.remote.yml up -d` on the remote host. View logs with `docker compose -f infrastructure/docker-compose.remote.yml logs -f`.
 
 ## Dependencies
 This project is based on ktor and uses some supported frameworks and plugins:

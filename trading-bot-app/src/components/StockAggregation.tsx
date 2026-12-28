@@ -10,7 +10,22 @@ export interface StockBar {
 }
 
 
-export type TimeFrame = '1Min' | '5Min' | '15Min' | '1Hour';
+export const timeFrames = [
+	{ value: '1Min', label: '1 Minute' },
+	{ value: '2Min', label: '2 Minutes' },
+	{ value: '5Min', label: '5 Minutes' },
+	{ value: '10Min', label: '10 Minutes' },
+	{ value: '15Min', label: '15 Minutes' },
+	{ value: '30Min', label: '30 Minutes' },
+	{ value: '1Hour', label: '1 Hour' },
+	{ value: '2Hour', label: '2 Hours' },
+	{ value: '4Hour', label: '4 Hours' },
+	{ value: '1Day', label: '1 Day' },
+	{ value: '1Week', label: '1 Week' },
+	{ value: '1Month', label: '1 Month' },
+] as const;
+
+export type TimeFrame = typeof timeFrames[number]['value'];
 
 export const tickers: string[] = ['AAPL', 'GOOG', 'MSFT', 'AMZN', 'NVDA', 'META'];
 

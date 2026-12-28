@@ -30,7 +30,7 @@ steps:
   - task: DownloadSecureFile@1
     name: publicKeyFile
     inputs:
-      secureFile: public.pem
+      secureFile: public_key.pem
 
   - task: Gradle@4
     displayName: 'Run Tests'
