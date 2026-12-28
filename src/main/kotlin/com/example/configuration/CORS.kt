@@ -18,5 +18,7 @@ fun Application.configureCORS() {
         allowCredentials = true
         allowHost("localhost:5173", schemes = listOf("http", "https"))
         allowHost("localhost:8080", schemes = listOf("http", "https"))
+        allowHost("192.168.1.100:8080", schemes = listOf("http"))
+        allowHost("192.168.1.11:8080", schemes = listOf("http"))
     }
 }
